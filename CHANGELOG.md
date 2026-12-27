@@ -1,5 +1,27 @@
 # Toolbox Change Log
 
+## 1.1.2 - 2026-12-27
+
+### Added
+
+- Tests that every command shows its help and that files can be hashed.
+
+### Changed
+
+- pytest and pylint are now development dependencies, so users no longer install them.
+
+### Deprecated
+
+- Nothing.
+
+### Removed
+
+- The `pdf` command, which had no subcommands.
+
+### Fixed
+
+- Commands failed after a new install, because typer 0.6 does not work with click 8.2 or newer.
+
 ## 1.1.1 - 2023-11-05
 
 ### Added

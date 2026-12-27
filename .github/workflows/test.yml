@@ -19,7 +19,7 @@ concurrency:
     cancel-in-progress: true
 
 env:
-    PYTHON_VERSION: '3.10.8'
+    PYTHON_VERSION: '3.10'
 
 jobs:
     unit-testing:

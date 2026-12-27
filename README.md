@@ -9,13 +9,13 @@
 
 ## Description
 
-Tools for various automations 🧰.
+Python command-line tools for file hashing, downloads and working-hours reports.
 
 ## Installation
 
 You can install the Toolbox from [PyPI](https://pypi.org/):
 
-```python
+```bash
 python -m pip install atelier-toolbox
 ```
 The package is supported on Python 3.10 and above.
@@ -23,24 +23,23 @@ The package is supported on Python 3.10 and above.
 
 ## How to use
 
-```python
-Usage: toolbox [OPTIONS] COMMAND [ARGS]...
+Run `toolbox --help` to see every command, or add `--help` to any command for its options.
 
-╭─ Options ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ --install-completion          Install completion for the current shell.                                                                                                                                   │
-│ --show-completion             Show completion for the current shell, to copy it or customize the installation.                                                                                            │
-│ --help                        Show this message and exit.                                                                                                                                                 │
-╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Commands ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ business                                                  Business CLI Tool                                                                                                                               │
-│ dw                                                        Download CLI Tool                                                                                                                               │
-│ hash                                                      Hashing Files CLI Tool                                                                                                                          │
-│ pdf                                                       PDF CLI Tool                                                                                                                                    │
-╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+```bash
+# Hash one or more files (sha512 by default, also sha256 and md5)
+toolbox hash files --file report.csv --algorithm sha256
+
+# Download a file, or resume a download that stopped
+toolbox dw url https://example.com/archive.zip
+toolbox dw url https://example.com/archive.zip --resume
+
+# Working hours and working days in the current month
+toolbox business working-hours --this-month
+toolbox business working-days --this-month
 ```
 
 ## CHANGELOG
- Please refer to [CHANGELOG.md](https://github.com/mihaichris/toolbox/blob/main/CHANGELOG.md)
+ Please refer to [CHANGELOG.md](https://github.com/mihaichris/atelier-toolbox/blob/main/CHANGELOG.md)
 
 ## License
 [MIT](https://opensource.org/licenses/MIT)
