@@ -40,6 +40,17 @@ class TestCli(unittest.TestCase):
         self.assertIn("sha512", result.output)
         self.assertIn(hashlib.sha512(b"example").hexdigest()[:10], result.output)
 
+    def test_hash_files_shows_the_whole_hash(self):
+        """The hash is folded in a narrow terminal, not cut."""
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "example.txt"
+            file.write_bytes(b"example")
+            result = runner.invoke(app, ["hash", "files", "--file", str(file)],
+                                   env={"COLUMNS": "80"})
+        rows = [line.split("│") for line in result.output.splitlines() if line.startswith("│")]
+        shown_hash = "".join(row[2].strip() for row in rows)
+        self.assertEqual(hashlib.sha512(b"example").hexdigest(), shown_hash)
+
 
 if __name__ == '__main__':
     unittest.main()

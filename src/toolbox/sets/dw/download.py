@@ -2,7 +2,8 @@
 import urllib.request
 import sys
 import time
-from os import path, get_terminal_size, name
+from os import path, name
+from shutil import get_terminal_size
 import itertools
 from re import match
 from toolbox.common.exceptions import DownloadException
@@ -70,9 +71,10 @@ class Download:
         """This function should be called if the file already exists.
         In that case there are two possibilities, it's partially downloaded
         or it's a proper file.
+        returns: False if there is nothing left to download
         """
         if self.overwrite:
-            return
+            return True
         if self.continue_download:
             cur_size = path.getsize(self.des)
             original_size = urllib.request.urlopen(self.url).info()[
@@ -84,10 +86,18 @@ class Download:
                 self._build_headers(cur_size)
             elif cur_size < int(original_size):
                 self._build_headers(cur_size)
+            elif cur_size == int(original_size):
+                print(f"Already downloaded: {self.des}", file=self.ostream)
+                return False
+            else:
+                print(f"ERROR: {self.des} is larger than the file to download. "
+                      "Use --force to replace it.", file=self.ostream)
+                sys.exit(-1)
         else:
             print("ERROR: File exists. See 'dw --help' for solutions.",
                   file=self.ostream)
             sys.exit(-1)
+        return True
 
     def _preprocess_conn(self):
         """Make necessary things for the connection."""
@@ -107,6 +117,13 @@ class Download:
         return cols if name != "nt" else cols - 1
 
     def _parse_destination(self):
+        """Find where to save the file.
+        returns: False if there is nothing left to download
+        """
+        # Forget the previous file of a batch
+        self.headers = {}
+        self.file_exists = False
+
         # Check if the des is passed
         if self.des is not None:
             if path.isdir(self.des):
@@ -118,8 +135,9 @@ class Download:
         # Put a check to see if file already exists.
         # Try to resume it if that's true
         if path.exists(self.des):
-            self._parse_exists()
             self.file_exists = True
+            return self._parse_exists()
+        return True
 
     def _is_valid_src_path(self, file_path):
         """Check to see if the path passed is
@@ -286,9 +304,10 @@ class Download:
 
     def _download(self):
         try:
-            self._parse_destination()
             self._preprocess_conn()
-            with open(self.des, 'ab') as wstream:
+            # Append only if the server sends the rest of the file (206 Partial Content)
+            mode = 'ab' if self.headers and self.conn.status == 206 else 'wb'
+            with open(self.des, mode) as wstream:
                 if self.f_size is not None and self.quiet is False:
                     formatted_file_size, dw_unit = self._format_size(self.f_size)
                     print(f"Size: {round(formatted_file_size)} {dw_unit}", file=self.ostream)
@@ -371,5 +390,6 @@ class Download:
         urls = self._parse_url()
         for url in urls:
             self.url = url
-            self._download()
+            if self._parse_destination():
+                self._download()
             self.des = self.passed_dir
