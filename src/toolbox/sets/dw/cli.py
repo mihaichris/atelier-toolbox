@@ -35,9 +35,12 @@ def url(url_link: str,
     downloader = Download(url=url_link, des=destination, overwrite=force,
                           continue_download=resume, echo=echo,
                           quiet=quiet, batch=batch)
-    downloader.download()
+    succeeded = downloader.download()
     if echo:
-        print(downloader.des)
+        for file in downloader.saved_files:
+            print(file)
+    if not succeeded:
+        raise typer.Exit(code=1)
 
 
 @app.callback()

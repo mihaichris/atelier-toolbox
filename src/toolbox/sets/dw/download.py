@@ -42,6 +42,7 @@ class Download:
         self.file_exists = False
         self.ostream = sys.stderr if self.echo else sys.stdout
         self.basename = None
+        self.saved_files = []
         self.conn = None
         self.req = None
 
@@ -106,6 +107,13 @@ class Download:
         self.f_size = self.conn.info()['Content-Length']
         if self.f_size is not None:
             self.f_size = int(self.f_size)
+
+    def _check_size(self, file_size_dl):
+        """Fail if the connection closed before the end of the file."""
+        if self.f_size is not None and file_size_dl < self.f_size:
+            raise DownloadException(
+                f"{self.des} is incomplete: got {file_size_dl} of {self.f_size} bytes. "
+                "Use --resume to download the rest.")
 
     def _get_terminal_length(self):
         """Return the length of the terminal."""
@@ -178,7 +186,7 @@ class Download:
         # it is a file that contains URL's seperated by new
         # lines.
         with open(rel_path, "r", encoding="utf8") as rstream:
-            return rstream.read().split("\n")
+            return [line.strip() for line in rstream if line.strip()]
 
     def _get_name(self):
         """Try to get the name of the file from the URL."""
@@ -363,7 +371,7 @@ class Download:
                         self.ostream.write(status)
                         self.ostream.flush()
 
-            wstream.close()
+            self._check_size(file_size_dl)
             if self.quiet:
                 self.ostream.write("...success\n")
                 self.ostream.flush()
@@ -373,7 +381,7 @@ class Download:
             print("Keyboard Interrupt passed. Exiting peacefully.")
             sys.exit(0)
         except DownloadException as exception:
-            print(f'ERROR: {exception}')
+            print(f'\nERROR: {exception.message}', file=self.ostream)
             return False
         return True
 
@@ -386,10 +394,15 @@ class Download:
         download will iterate through a list of possible url's
         and destinations and keep passing to the actual download
         method _download().
+        returns: False if a file could not be downloaded completely
         """
+        succeeded = True
         urls = self._parse_url()
         for url in urls:
             self.url = url
-            if self._parse_destination():
-                self._download()
+            if not self._parse_destination() or self._download():
+                self.saved_files.append(self.des)
+            else:
+                succeeded = False
             self.des = self.passed_dir
+        return succeeded
