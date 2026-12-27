@@ -1,0 +1,45 @@
+"""Module for testing that every command starts."""
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+from typer.testing import CliRunner
+from toolbox.cli import app
+
+runner = CliRunner()
+
+
+class TestCli(unittest.TestCase):
+    """Testing class for the main command line."""
+
+    def test_help_works_for_every_command(self):
+        """Help is the first thing a new user runs, so it must never crash."""
+        commands = [
+            [],
+            ["business"],
+            ["business", "working-days"],
+            ["business", "working-hours"],
+            ["dw"],
+            ["dw", "url"],
+            ["hash"],
+            ["hash", "files"],
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                result = runner.invoke(app, [*command, "--help"])
+                self.assertEqual(0, result.exit_code, result.output)
+                self.assertIn("Usage", result.output)
+
+    def test_hash_files_uses_sha512_by_default(self):
+        """Hash a file without choosing an algorithm."""
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "example.txt"
+            file.write_bytes(b"example")
+            result = runner.invoke(app, ["hash", "files", "--file", str(file)])
+        self.assertEqual(0, result.exit_code, result.output)
+        self.assertIn("sha512", result.output)
+        self.assertIn(hashlib.sha512(b"example").hexdigest()[:10], result.output)
+
+
+if __name__ == '__main__':
+    unittest.main()

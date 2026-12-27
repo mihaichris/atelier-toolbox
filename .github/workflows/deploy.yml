@@ -37,7 +37,7 @@ jobs:
             - name: Build project for Windows
               run: pyinstaller --name toolbox --noconfirm --clean --console --log-level WARN .\src\toolbox\cli.py
 
-            - uses: actions/upload-artifact@v3
+            - uses: actions/upload-artifact@v4
               with:
                   name: atelier-toolbox_${{ github.ref_name }}_windows_amd64
                   path: dist/toolbox
