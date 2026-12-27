@@ -21,6 +21,10 @@
 ### Fixed
 
 - Commands failed after a new install, because typer 0.6 does not work with click 8.2 or newer.
+- `dw url --force` added the download to the end of the existing file instead of replacing it.
+- `dw url --resume` damaged files that were already complete, files from servers that cannot resume, and the next files of a batch.
+- `dw url` crashed when its output was not a terminal, for example in a script.
+- `hash files` cut long hashes.
 
 ## 1.1.1 - 2023-11-05
 

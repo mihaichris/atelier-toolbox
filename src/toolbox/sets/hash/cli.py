@@ -25,8 +25,8 @@ def files(hashing_files: Optional[List[str]] = typer.Option(..., '--file'),
     """Hashing files method"""
     table = Table(show_header=True, header_style="bold magenta")
     table.add_column("Algorithm", style="dim", width=12)
-    table.add_column("Hash")
-    table.add_column("Path")
+    table.add_column("Hash", overflow="fold")
+    table.add_column("Path", overflow="fold")
     for file in hashing_files:
         hasher = hashlib.new(algorithm)
         with open(file, "rb") as hashing_file:

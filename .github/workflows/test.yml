@@ -30,6 +30,7 @@ jobs:
               uses: "actions/checkout@v3"
 
             - name: "Install python"
+              id: setup-python
               uses: actions/setup-python@v4
               with:
                   python-version: ${{ env.PYTHON_VERSION }}
@@ -69,6 +70,7 @@ jobs:
               uses: "actions/checkout@v3"
 
             - name: "Install python"
+              id: setup-python
               uses: actions/setup-python@v4
               with:
                   python-version: ${{ env.PYTHON_VERSION }}
