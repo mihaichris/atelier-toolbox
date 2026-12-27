@@ -1,5 +1,29 @@
 # Toolbox Change Log
 
+## 1.1.3 - 2026-12-27
+
+### Added
+
+- Nothing.
+
+### Changed
+
+- `dw url` returns exit code 1 if a file was not downloaded completely. In a batch, the other files are still downloaded.
+
+### Deprecated
+
+- Nothing.
+
+### Removed
+
+- Nothing.
+
+### Fixed
+
+- `dw url` reported success when the connection closed before the end of the file.
+- `dw url --batch` failed on blank lines, such as the one at the end of most text files.
+- `dw url --echo` did not print the path of the downloaded file.
+
 ## 1.1.2 - 2026-12-27
 
 ### Added
