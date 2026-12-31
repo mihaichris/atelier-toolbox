@@ -40,6 +40,16 @@ class TestCli(unittest.TestCase):
         self.assertIn("sha512", result.output)
         self.assertIn(hashlib.sha512(b"example").hexdigest()[:10], result.output)
 
+    def test_hash_files_includes_the_last_partial_chunk(self):
+        """Include bytes after a full block in the digest."""
+        data = b"a" * (1024 * 1024) + b"end"
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "large.bin"
+            file.write_bytes(data)
+            result = runner.invoke(app, ["hash", "files", "--file", str(file)])
+        self.assertEqual(0, result.exit_code, result.output)
+        self.assertIn(hashlib.sha512(data).hexdigest()[:10], result.output)
+
     def test_hash_files_shows_the_whole_hash(self):
         """The hash is folded in a narrow terminal, not cut."""
         with tempfile.TemporaryDirectory() as directory:
