@@ -30,8 +30,8 @@ def files(hashing_files: Optional[List[str]] = typer.Option(..., '--file'),
     for file in hashing_files:
         hasher = hashlib.new(algorithm)
         with open(file, "rb") as hashing_file:
-            content = hashing_file.read()
-            hasher.update(content)
+            while chunk := hashing_file.read(1024 * 1024):
+                hasher.update(chunk)
             table.add_row(algorithm, hasher.hexdigest(), get_full_path(hashing_file.name))
     show_table(table)
 
